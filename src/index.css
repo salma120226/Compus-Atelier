@@ -26,7 +26,7 @@ footer {
   padding: 16px;
 }
 
-/* En-tête */
+
 header {
   border-bottom: 4px solid var(--accent);
 }
@@ -40,7 +40,7 @@ header h2 {
   font-weight: 400;
 }
 
-/* Champs et boutons */
+
 input:not([type="checkbox"]) {
   width: 100%;
   padding: 10px;
@@ -105,7 +105,7 @@ input:focus-visible {
   background: #e6f4f3;
 }
 
-/* Formulaire */
+
 form {
   margin-top: 24px;
   padding: 20px;
@@ -118,7 +118,7 @@ form p {
   margin: 4px 0;
 }
 
-/* messages d'erreur : le <p> qui suit un label */
+
 form label + p {
   color: #b42318;
 }
@@ -135,4 +135,36 @@ footer {
   .grille {
     grid-template-columns: 1fr;
   }
+}
+
+a { color: var(--accent); }
+nav a.active { font-weight: 700; text-decoration: underline; }
+
+/* Navigation */
+nav {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+
+nav a {
+  padding: 8px 16px;
+  color: var(--texte);
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+nav a:hover {
+  background: #e6f4f3;
+}
+
+nav a.active {
+  color: white;
+  background: var(--accent);
+  font-weight: 600;
+}
+
+nav a:focus-visible {
+  outline: 3px solid #f0a202;
+  outline-offset: 2px;
 }

@@ -1,6 +1,6 @@
 import CarteAtelier from "./CarteAtelier";
 
-export default function ListeAteliers({ ateliers, idSelectionne, onChoisir }) {
+export default function ListeAteliers({ ateliers }) {
   if (ateliers.length === 0) {
     return <p>Aucun atelier trouvé</p>;
   }
@@ -8,12 +8,7 @@ export default function ListeAteliers({ ateliers, idSelectionne, onChoisir }) {
   return (
     <div className="grille">
       {ateliers.map((atelier) => (
-        <CarteAtelier
-          key={atelier.id}
-          {...atelier}
-          selectionne={atelier.id === idSelectionne}
-          onChoisir={onChoisir}
-        />
+        <CarteAtelier key={atelier.id} {...atelier} />
       ))}
     </div>
   );

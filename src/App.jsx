@@ -1,21 +1,17 @@
 import { useState, useEffect } from "react";
 import Entete from "./components/Entete";
-import ListeAteliers from "./components/ListeAteliers";
-import FormulaireInscription from "./components/FormulaireInscription";
 import PiedDePage from "./components/PiedDePage";
+import AppRoutes from "./routes/AppRoutes";
 import { ateliers } from "./data/ateliers";
+import { placesLibres } from "./utils/placesLibres";
 
 export default function App() {
-  const [idSelectionne, setIdSelectionne] = useState(null);
-  const [recherche, setRecherche] = useState("");
-  const [disponibles, setDisponibles] = useState(false);
   const [inscriptions, setInscriptions] = useState([]);
   const [message, setMessage] = useState("");
   const [intervenants, setIntervenants] = useState([]);
   const [statut, setStatut] = useState("chargement");
   const [essai, setEssai] = useState(0);
 
-  // Ex8 : charger les intervenants
   useEffect(() => {
     const controller = new AbortController();
 
@@ -36,25 +32,11 @@ export default function App() {
     return () => controller.abort();
   }, [essai]);
 
-  // places libres + nom de l'intervenant
   const liste = ateliers.map((a) => ({
     ...a,
-    places: a.places - inscriptions.filter((i) => i.atelierId === a.id).length,
-    intervenant:
-      intervenants.find((p) => p.atelierId === a.id)?.nom ?? "À confirmer",
+    places: placesLibres(a, inscriptions),
+    intervenant: intervenants.find((p) => p.atelierId === a.id)?.nom ?? "À confirmer",
   }));
-
-  const atelierChoisi = liste.find((a) => a.id === idSelectionne);
-
-  const resultats = liste.filter((a) => {
-    const texte = recherche.trim().toLowerCase();
-    return a.titre.toLowerCase().includes(texte) && (!disponibles || a.places > 0);
-  });
-
-  function selectionner(id) {
-    setIdSelectionne(id);
-    setMessage("");
-  }
 
   function reessayer() {
     setStatut("chargement");
@@ -62,81 +44,44 @@ export default function App() {
   }
 
   // retourne un message d'erreur, ou null si tout va bien
-  function inscrire(nom, email) {
+  function inscrire(atelierId, nom, email) {
+    const atelier = liste.find((a) => a.id === atelierId);
     const courriel = email.trim().toLowerCase();
 
-    if (atelierChoisi.places === 0) return "Atelier complet.";
+    if (atelier.places === 0) return "Atelier complet.";
 
     const doublon = inscriptions.some(
-      (i) => i.atelierId === atelierChoisi.id && i.email === courriel
+      (i) => i.atelierId === atelierId && i.email === courriel
     );
     if (doublon) return "Ce courriel est déjà inscrit.";
 
     setInscriptions([
       ...inscriptions,
-      { id: crypto.randomUUID(), atelierId: atelierChoisi.id, nom: nom.trim(), email: courriel },
+      { id: crypto.randomUUID(), atelierId, nom: nom.trim(), email: courriel },
     ]);
-    setIdSelectionne(null);
     setMessage("Inscription confirmée !");
     return null;
+  }
+
+  function annuler(id) {
+    setInscriptions(inscriptions.filter((i) => i.id !== id));
+    setMessage("");
   }
 
   return (
     <>
       <header><Entete /></header>
       <main>
-        {statut === "chargement" && <p>Chargement des intervenants...</p>}
-        {statut === "erreur" && (
-          <p>
-            Impossible de charger les intervenants.{" "}
-            <button onClick={reessayer}>Réessayer</button>
-          </p>
-        )}
-
-        <input
-          type="search"
-          aria-label="Rechercher un atelier"
-          placeholder="Rechercher..."
-          value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
+        <AppRoutes
+          liste={liste}
+          ateliers={ateliers}
+          inscriptions={inscriptions}
+          statut={statut}
+          message={message}
+          onReessayer={reessayer}
+          onInscrire={inscrire}
+          onAnnuler={annuler}
         />
-        <label>
-          <input
-            type="checkbox"
-            checked={disponibles}
-            onChange={(e) => setDisponibles(e.target.checked)}
-          />
-          Places disponibles uniquement
-        </label>
-
-        <p>Nombre d’ateliers : {resultats.length}</p>
-
-        <ListeAteliers
-          ateliers={resultats}
-          idSelectionne={idSelectionne}
-          onChoisir={selectionner}
-        />
-
-        {message && <p>{message}</p>}
-
-        {atelierChoisi && (
-          <FormulaireInscription
-            key={idSelectionne}
-            atelierId={atelierChoisi.id}
-            titre={atelierChoisi.titre}
-            onInscrire={inscrire}
-            onAnnuler={() => setIdSelectionne(null)}
-          />
-        )}
-
-        <h2>Inscriptions</h2>
-        <ul>
-          {inscriptions.map((i) => (
-            <li key={i.id}>
-              {i.nom} ({i.email}) : {ateliers.find((a) => a.id === i.atelierId).titre}
-            </li>
-          ))}
-        </ul>
       </main>
       <footer><PiedDePage /></footer>
     </>
